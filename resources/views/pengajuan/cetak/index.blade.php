@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Surat Permohonan - {{ $pengajuan->id }}</title>
     <style>
         * {
@@ -160,60 +161,61 @@
             gap: 40px;
         }
 
-      /* Tanda Tangan - Perbaikan */
-.signature-box {
-    text-align: center;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
+        /* Tanda Tangan - Perbaikan */
+        .signature-box {
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
 
-.signature-box .label {
-    font-size: 12px;
-    color: #666;
-    font-weight: 600;
-    margin-bottom: 5px;
-}
+        .signature-box .label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
 
-.signature-box .name-title {
-    font-weight: bold;
-    margin-top: 10px;
-    font-size: 15px;
-}
+        .signature-box .name-title {
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 15px;
+        }
 
-.signature-box .position-text {
-    font-size: 13px;
-    color: #555;
-    margin-top: 2px;
-}
+        .signature-box .position-text {
+            font-size: 13px;
+            color: #555;
+            margin-top: 2px;
+        }
 
-.signature-box .line {
-    border-bottom: 1.5px solid #333;
-    width: 200px;
-    margin: 0 auto;
-}
+        .signature-box .line {
+            border-bottom: 1.5px solid #333;
+            width: 200px;
+            margin: 0 auto;
+        }
 
-.signature-box .ttd-image {
-    max-height: 70px;
-    margin: 10px auto;
-    display: block;
-}
+        .signature-box .ttd-image {
+            max-height: 70px;
+            margin: 10px auto;
+            display: block;
+        }
 
-.signature-box .ttd-date {
-    font-size: 11px;
-    color: #888;
-    margin-top: 5px;
-}
+        .signature-box .ttd-date {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
 
-/* Area kosong untuk pemohon */
-.signature-box .signature-spacer {
-    min-height: 70px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 5px;
-    flex: 1;
-}
+        /* Area kosong untuk pemohon */
+        .signature-box .signature-spacer {
+            min-height: 70px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 5px;
+            flex: 1;
+        }
+
         /* Info TTD */
         .ttd-info {
             margin-top: 20px;
@@ -342,6 +344,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <!-- Watermark -->
@@ -375,7 +378,8 @@
             </div>
             <div class="row">
                 <div class="label">Tanggal Pengajuan</div>
-                <div class="value">: {{ \Carbon\Carbon::parse($pengajuan->created_at)->translatedFormat('d F Y') }}</div>
+                <div class="value">: {{ \Carbon\Carbon::parse($pengajuan->created_at)->translatedFormat('d F Y') }}
+                </div>
             </div>
             <div class="row">
                 <div class="label">Status</div>
@@ -387,8 +391,9 @@
                 <p>{{ $pengajuan->detail_permohonan }}</p>
             </div>
 
-            @if($pengajuan->catatan_admin)
-                <div style="margin-top: 10px; padding: 12px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 6px;">
+            @if ($pengajuan->catatan_admin)
+                <div
+                    style="margin-top: 10px; padding: 12px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 6px;">
                     <p style="font-size: 13px; color: #856404; margin: 0;">
                         <strong>Catatan Admin:</strong> {{ $pengajuan->catatan_admin }}
                     </p>
@@ -397,85 +402,53 @@
         </div>
 
         <!-- Tanda Tangan -->
+        <!-- Tanda Tangan -->
         <div class="footer">
-            <!-- Tanda Tangan -->
-<div class="footer">
-    <div class="signature-area">
-        <!-- Kolom Kiri: Penandatangan -->
-        <div class="signature-box">
-            <p class="label">Mengetahui,</p>
-            <div class="name-title">{{ $ttd['position'] ?? 'Kepala Desa' }}</div>
-            <div class="position-text">{{ $ttd['position'] ?? 'Kepala Desa' }}</div>
-            <div style="margin-top: 15px; min-height: 70px;">
-                @if(isset($ttd['data']) && !empty($ttd['data']))
-                    <img src="{{ $ttd['data'] }}" alt="Tanda Tangan" class="ttd-image">
-                @else
-                    <div class="line"></div>
-                @endif
-            </div>
-            <div class="ttd-date">
-                {{ $ttd['name'] ?? Auth::user()->name }}
-            </div>
-            <div class="ttd-date" style="font-size: 11px; color: #888; margin-top: 2px;">
-                {{ isset($ttd['date']) ? \Carbon\Carbon::parse($ttd['date'])->translatedFormat('d F Y H:i') : \Carbon\Carbon::now()->translatedFormat('d F Y H:i') }}
-            </div>
-        </div>
+            <div class="signature-area">
+                <!-- Kolom Kiri: Penandatangan -->
+                <div class="signature-box">
+                    <p class="label">Mengetahui,</p>
+                    <div class="name-title">{{ $ttd['position'] ?? 'Kepala Desa' }}</div>
+                    <div class="position-text">{{ $ttd['position'] ?? 'Kepala Desa' }}</div>
+                    <div style="margin-top: 15px; min-height: 70px;">
+                        @if (isset($ttd['data']) && !empty($ttd['data']))
+                            <img src="{{ $ttd['data'] }}" alt="Tanda Tangan" class="ttd-image">
+                        @else
+                            <div class="line"></div>
+                        @endif
+                    </div>
+                    <div class="ttd-date">
+                        {{ $ttd['name'] ?? '_________________' }}
+                    </div>
+                    <div class="ttd-date" style="font-size: 11px; color: #888; margin-top: 2px;">
+                        {{ isset($ttd['date']) ? \Carbon\Carbon::parse($ttd['date'])->translatedFormat('d F Y H:i') : \Carbon\Carbon::now()->translatedFormat('d F Y H:i') }}
+                    </div>
+                </div>
 
-        <!-- Kolom Kanan: Pemohon (dengan jarak yang cukup) -->
-        <div class="signature-box">
-            <p class="label">Pemohon,</p>
-            <div class="name-title">{{ $pengajuan->nama }}</div>
-            <!-- Area kosong dengan tinggi minimal 60px untuk jarak -->
-            <div style="min-height: 60px; display: flex; align-items: flex-end; justify-content: center; margin-top: 5px;">
-                <div class="line"></div>
+                <!-- Kolom Kanan: Pemohon -->
+                <div class="signature-box">
+                    <p class="label">Pemohon,</p>
+                    <div class="name-title">{{ $pengajuan->nama }}</div>
+                    <div
+                        style="min-height: 60px; display: flex; align-items: flex-end; justify-content: center; margin-top: 5px;">
+                        <div class="line"></div>
+                    </div>
+                    <div class="ttd-date" style="margin-top: 5px;">{{ $pengajuan->nama }}</div>
+                    <div class="ttd-date" style="font-size: 11px; color: #888; margin-top: 2px;">
+                        {{ \Carbon\Carbon::parse($pengajuan->created_at)->translatedFormat('d F Y') }}
+                    </div>
+                </div>
             </div>
-            <div class="ttd-date" style="margin-top: 5px;">{{ $pengajuan->nama }}</div>
-            <div class="ttd-date" style="font-size: 11px; color: #888; margin-top: 2px;">
-                {{ \Carbon\Carbon::parse($pengajuan->created_at)->translatedFormat('d F Y') }}
-            </div>
-        </div>
-    </div>
-
-    <!-- Info Tanda Tangan Elektronik -->
-    @if(isset($ttd['data']) && !empty($ttd['data']))
-        <div class="ttd-info">
-            <span class="icon">✅</span>
-            <span class="text">
-                <strong>Surat ini telah ditandatangani secara elektronik</strong> oleh
-                <strong>{{ $ttd['name'] ?? 'Pejabat' }}</strong>
-                pada tanggal {{ isset($ttd['date']) ? \Carbon\Carbon::parse($ttd['date'])->translatedFormat('d F Y H:i') : \Carbon\Carbon::now()->translatedFormat('d F Y H:i') }}
-            </span>
-        </div>
-    @endif
-
-    <!-- QR Code (Simulasi) -->
-    <div class="qr-section">
-        <div class="qr-placeholder">
-            <span>🔲 QR Code</span><br>
-            <span style="font-size: 9px; color: #aaa;">Scan untuk verifikasi keaslian surat</span>
-        </div>
-    </div>
-
-    <!-- Footer Bawah -->
-    <div class="bottom-footer">
-        <p>Dokumen ini dibuat secara elektronik dan sah tanpa tanda tangan basah</p>
-        <p style="margin-top: 4px;">
-            Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('d F Y H:i:s') }}
-        </p>
-        <p style="margin-top: 4px; font-size: 10px; color: #bbb;">
-            Sistem Informasi Surat Desa (SIDES) - {{ date('Y') }}
-        </p>
-    </div>
-</div>
 
             <!-- Info Tanda Tangan Elektronik -->
-            @if(isset($ttd['data']) && !empty($ttd['data']))
+            @if (isset($ttd['data']) && !empty($ttd['data']))
                 <div class="ttd-info">
                     <span class="icon">✅</span>
                     <span class="text">
                         <strong>Surat ini telah ditandatangani secara elektronik</strong> oleh
                         <strong>{{ $ttd['name'] ?? 'Pejabat' }}</strong>
-                        pada tanggal {{ isset($ttd['date']) ? \Carbon\Carbon::parse($ttd['date'])->translatedFormat('d F Y H:i') : \Carbon\Carbon::now()->translatedFormat('d F Y H:i') }}
+                        pada tanggal
+                        {{ isset($ttd['date']) ? \Carbon\Carbon::parse($ttd['date'])->translatedFormat('d F Y H:i') : \Carbon\Carbon::now()->translatedFormat('d F Y H:i') }}
                     </span>
                 </div>
             @endif
@@ -515,7 +488,7 @@
 
     <script>
         // Auto print jika parameter ada
-        @if(request()->has('print'))
+        @if (request()->has('print'))
             window.onload = function() {
                 setTimeout(function() {
                     window.print();
@@ -532,4 +505,5 @@
         });
     </script>
 </body>
+
 </html>

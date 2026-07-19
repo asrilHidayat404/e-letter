@@ -3,6 +3,10 @@
 use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\PengajuanPermohonanController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SuratGenerateController;
+use App\Http\Controllers\SuratTTdController;
+use App\Http\Controllers\SuratTemplateController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Models\User;
@@ -21,10 +25,33 @@ Route::middleware('auth')->group(function () {
         $users = User::where('role_id', 3)->get();
         return view('dashboard', compact("users"));
     })->name('dashboard');
+    Route::middleware(['auth'])->prefix('settings')->group(function () {
+        Route::get('/', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('/update', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('/reset', [SettingController::class, 'reset'])->name('settings.reset');
+        Route::post('/upload-logo', [SettingController::class, 'uploadLogo'])->name('settings.upload-logo');
+    });
 
     Route::get('/dashboard/log-activity', [LogActivityController::class, 'index'])->name('dashboard.log-activity');
-Route::post('/dashboard/update-status-surat/{pengajuan}', [PengajuanPermohonanController::class, 'updateStatusSurat'])->name('update-status-surat');
-Route::get('/dashboard/pengajuan/{pengajuan}/detail', [PengajuanPermohonanController::class, 'getDetail'])->name('getDetail');
+    Route::get('/dashboard/settings', [LogActivityController::class, 'index'])->name('dashboard.log-activity');
+
+    Route::get('/dashboard/template', [SuratTemplateController::class, 'index'])->name('dashboard.surat.template');
+    Route::get('/dashboard/template/create', [SuratTemplateController::class, 'create'])->name('dashboard.template.create'); // ⭐ Tambahkan
+    Route::post('/dashboard/template/store', [SuratTemplateController::class, 'store'])->name('dashboard.template.store'); // ⭐
+
+    Route::get('/dashboard/template/{id}/edit', [SuratTemplateController::class, 'edit'])->name('dashboard.template.edit');
+    Route::put('/dashboard/template/{id}/update', [SuratTemplateController::class, 'update'])->name('dashboard.template.update');
+
+    Route::get('/dashboard/surat/generate/{id}', [SuratGenerateController::class, 'generate'])
+        ->name('dashboard.surat.generate');
+
+    Route::get('/dashboard/surat/pdf/{id}', [SuratGenerateController::class, 'downloadPdf'])
+        ->name('dashboard.surat.pdf');
+
+    Route::get('/dashboard/template/{id}/preview', [SuratTemplateController::class, 'preview'])
+        ->name('dashboard.template.preview');
+    Route::post('/dashboard/update-status-surat/{pengajuan}', [PengajuanPermohonanController::class, 'updateStatusSurat'])->name('update-status-surat');
+    Route::get('/dashboard/pengajuan/{pengajuan}/detail', [PengajuanPermohonanController::class, 'getDetail'])->name('getDetail');
 
     Route::middleware(['admin'])->group(function () {
         Route::get('/dashboard/manajemen-user', [UserController::class, 'index'])->name('dashboard.manajemen.user');
@@ -33,6 +60,14 @@ Route::get('/dashboard/pengajuan/{pengajuan}/detail', [PengajuanPermohonanContro
         Route::get('/dashboard/users/create', [UserController::class, 'create'])->name('dashboard.manajemen.user.create');
         Route::post('/dashboard/users/store', [UserController::class, 'store'])->name('dashboard.manajemen.user.store');
         Route::delete('/dashboard/pengajuan/delete/{pengajuan}', [PengajuanPermohonanController::class, 'destroy'])->name('dashboard.manajemen.surat.destroy');
+        Route::post('/dashboard/simpan-ttd/{id}', [SuratTTdController::class, 'simpanTtd'])
+            ->name('dashboard.simpan-ttd')
+            ->middleware(['admin']);
+
+        // Hapus tanda tangan (Hanya Admin)
+        Route::delete('/dashboard/hapus-ttd/{id}', [SuratTTdController::class, 'hapusTtd'])
+            ->name('dashboard.hapus-ttd')
+            ->middleware(['admin']);
     });
     Route::get('/dashboard/daftar-pengajuan', [PengajuanPermohonanController::class, 'index'])->name('dashboard.pengajuan.index');
     Route::get('/data', [PengajuanPermohonanController::class, 'getData'])->name('dashboard.pengajuan.data');
@@ -45,7 +80,8 @@ Route::get('/dashboard/pengajuan/{pengajuan}/detail', [PengajuanPermohonanContro
     });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::get('/pengajuan/{pengajuan}/cetak', [PengajuanPermohonanController::class, 'cetakSurat'])->name('pengajuan.cetak');
+    // routes/web.php
+    Route::get('/pengajuan/{pengajuan}/cetak', [SuratTTdController::class, 'cetakSurat'])->name('pengajuan.cetak');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

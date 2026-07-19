@@ -161,6 +161,38 @@
                    class="block px-4 py-3 text-sm font-medium transition-colors duration-200 {{ request()->routeIs('prosedur') ? 'bg-blue-700 text-white border-r-4 border-blue-400' : 'text-blue-200 hover:bg-blue-700 hover:text-white' }}">
                     Prosedur
                 </a> --}}
+                @if (Auth::user()->role->role_name == 'staff')
+                    <a href="{{ route('settings.index') }}"
+                        class="block px-4 py-3 text-sm font-medium transition-colors duration-200 mt-1
+                      {{ request()->routeIs('settings')
+                          ? 'bg-blue-700 text-white border-r-4 border-blue-400'
+                          : 'text-blue-200 hover:bg-blue-700 hover:text-white' }}">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            Setting
+                        </div>
+                    </a>
+                @endif
+                @if (Auth::user()->role->role_name == 'staff')
+                    <a href="{{ route('dashboard.surat.template') }}"
+                        class="block px-4 py-3 text-sm font-medium transition-colors duration-200 mt-1
+                      {{ request()->routeIs('settings')
+                          ? 'bg-blue-700 text-white border-r-4 border-blue-400'
+                          : 'text-blue-200 hover:bg-blue-700 hover:text-white' }}">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            Template Surat
+                        </div>
+                    </a>
+                @endif
+
+
                 @can('admin')
                     <a href="{{ route('dashboard.log-activity') }}"
                         class="block px-4 py-3 text-sm font-medium transition-colors duration-200 mt-1

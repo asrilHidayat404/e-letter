@@ -20,7 +20,8 @@ class PengajuanPermohonanController extends Controller
         return view('pengajuan.index');
     }
 
-    public function create() {
+    public function create()
+    {
         return view('masyarakat.pengajuan.create');
     }
 
@@ -38,6 +39,16 @@ class PengajuanPermohonanController extends Controller
         // 2️⃣ Upload file KTP
         $ktpPath = $request->file('ktp')->store('pengajuan/ktp', 'public');
 
+        $excludeFields = ['nama', 'telepon', 'ktp', 'jenis_surat', 'detail_permohonan', '_token', '_method'];
+        $additionalData = [];
+        foreach ($request->all() as $key => $value) {
+            if (!in_array($key, $excludeFields) && !empty($value)) {
+                $additionalData[$key] = $value;
+            }
+        }
+
+        $additionalDataJson = json_encode($additionalData);
+        // dd($validated);
         // 3️⃣ Simpan ke database
         PengajuanPermohonan::create([
             'nama'              => $validated['nama'],
@@ -47,6 +58,7 @@ class PengajuanPermohonanController extends Controller
             'detail_permohonan' => $validated['detail_permohonan'],
             'pengaju_id'        => Auth::user()->id_user,
             'status'            => 'diajukan',
+            'additional_data'   => $additionalDataJson,
         ]);
 
         // 4️⃣ Redirect + notifikasi
@@ -73,14 +85,14 @@ class PengajuanPermohonanController extends Controller
                 // ->addIndexColumn() // <-- HAPUS INI!
 
                 // Tambahkan nomor urut manual
-                ->addColumn('DT_RowIndex', function($row) use ($request) {
+                ->addColumn('DT_RowIndex', function ($row) use ($request) {
                     static $index = 0;
                     $start = $request->input('start', 0);
                     return ++$index + $start;
                 })
 
                 // Kolom status badge
-                ->addColumn('status_badge', function($row) {
+                ->addColumn('status_badge', function ($row) {
                     $config = [
                         'diajukan' => [
                             'bg' => 'bg-yellow-100',
@@ -111,110 +123,177 @@ class PengajuanPermohonanController extends Controller
 
                     return '
                         <div class="flex items-center gap-2">
-                            <span class="text-sm">'.$config['icon'].'</span>
-                            <span class="inline-flex items-center px-3 py-1 text-xs font-medium rounded-full '.$config['bg'].' '.$config['text'].' border '.$config['border'].'">
-                                '.ucfirst($row->status).'
+                            <span class="text-sm">' . $config['icon'] . '</span>
+                            <span class="inline-flex items-center px-3 py-1 text-xs font-medium rounded-full ' . $config['bg'] . ' ' . $config['text'] . ' border ' . $config['border'] . '">
+                                ' . ucfirst($row->status) . '
                             </span>
                         </div>
                     ';
                 })
 
                 // Kolom action
-                ->addColumn('action', function($row) {
-                    $actions = '
-                        <div class="relative inline-block text-left">
-                            <button type="button" onclick="toggleActions(event, \''.$row->id.'\')"
-                                class="inline-flex items-center justify-center w-8 h-8 text-gray-400 transition-colors rounded-lg hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1">
-                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
-                                </svg>
-                            </button>
-                            <div id="actions-'.$row->id.'" class="absolute right-0 z-50 hidden w-56 py-2 mt-2 origin-top-right bg-white border border-gray-200 rounded-lg shadow-xl">
-                                <div class="px-4 py-2 border-b border-gray-100">
-                                    <p class="text-xs font-medium text-gray-500">Pengajuan #'.substr($row->id, 0, 8).'</p>
-                                </div>
-                                <button onclick="openDetail(\''.$row->id.'\')"
-                                    class="flex items-center w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 transition-colors group">
-                                    <div class="mr-3 p-1.5 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
-                                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                        </svg>
-                                    </div>
-                                    <div class="text-left">
-                                        <div class="font-medium">Lihat Detail</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">Informasi lengkap pengajuan</div>
-                                    </div>
-                                </button>
-                    ';
+                // Di method getData() - bagian addColumn('action')
 
-                    if (in_array(Auth::user()->role->role_name ?? 'user', ['admin', 'staff'])) {
+                ->addColumn('action', function ($row) {
+                    $actions = '
+        <div class="relative inline-block text-left">
+            <button type="button" onclick="toggleActions(event, \'' . $row->id . '\')"
+                class="inline-flex items-center justify-center w-8 h-8 text-gray-400 transition-colors rounded-lg hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
+                </svg>
+            </button>
+            <div id="actions-' . $row->id . '" class="absolute right-0 z-50 hidden w-56 py-2 mt-2 origin-top-right bg-white border border-gray-200 rounded-lg shadow-xl">
+                <div class="px-4 py-2 border-b border-gray-100">
+                    <p class="text-xs font-medium text-gray-500">Pengajuan #' . substr($row->id, 0, 8) . '</p>
+                </div>
+                <button onclick="openDetail(\'' . $row->id . '\')"
+                    class="flex items-center w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 transition-colors group">
+                    <div class="mr-3 p-1.5 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                    </div>
+                    <div class="text-left">
+                        <div class="font-medium">Lihat Detail</div>
+                        <div class="text-xs text-gray-500 mt-0.5">Informasi lengkap pengajuan</div>
+                    </div>
+                </button>
+    ';
+
+                    // Staff & Admin bisa ubah status
+                    if (in_array(Auth::user()->role->role_name ?? 'user', ['staff'])) {
                         $actions .= '
-                                <button onclick="openEditModal(\''.$row->id.'\')"
-                                    class="flex items-center w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 transition-colors group">
-                                    <div class="mr-3 p-1.5 bg-yellow-100 rounded-lg group-hover:bg-yellow-200 transition-colors">
-                                        <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                        </svg>
-                                    </div>
-                                    <div class="text-left">
-                                        <div class="font-medium">Ubah Status</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">Perbarui status permohonan</div>
-                                    </div>
-                                </button>
-                                <div class="my-1 border-t border-gray-100"></div>
-                                <button onclick="deletePengajuan(\''.$row->id.'\', \''.$row->nama.'\')"
-                                    class="flex items-center w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors group">
-                                    <div class="mr-3 p-1.5 bg-red-100 rounded-lg group-hover:bg-red-200 transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                        </svg>
-                                    </div>
-                                    <div class="text-left">
-                                        <div class="font-medium">Hapus Pengajuan</div>
-                                        <div class="text-xs text-red-500 mt-0.5">Hapus permanen dari sistem</div>
-                                    </div>
-                                </button>
-                        ';
+                        <button onclick="openEditModal(\'' . $row->id . '\')"
+                            class="flex items-center w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 transition-colors group">
+                            <div class="mr-3 p-1.5 bg-yellow-100 rounded-lg group-hover:bg-yellow-200 transition-colors">
+                                <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <div class="font-medium">Ubah Status</div>
+                                <div class="text-xs text-gray-500 mt-0.5">Perbarui status permohonan</div>
+                            </div>
+                        </button>
+                       <div class="my-1 border-t border-gray-100"></div>
+                    ';
                     }
 
+                    // =======================================================
+                    // ========== TOMBOL TTD UNTUK ADMIN =====================
+                    // =======================================================
+                    if (Auth::user()->role->role_name == 'admin') {
+                        $hasTtd = $row->ttd()->exists();
+
+                        // Jika status disetujui dan BELUM ada TTD
+                        if ($row->status == 'disetujui' && !$hasTtd) {
+                            $actions .= '
+                            <div class="my-1 border-t border-gray-100"></div>
+                            <button onclick="openTtdModal(\'' . $row->id . '\')"
+                                class="flex items-center w-full px-4 py-2.5 text-sm text-green-700 hover:bg-green-50 transition-colors group">
+                                <div class="mr-3 p-1.5 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors">
+                                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                                    </svg>
+                                </div>
+                                <div class="text-left">
+                                    <div class="font-medium">Tanda Tangan Elektronik</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">Tambahkan tanda tangan digital</div>
+                                </div>
+                            </button>
+                        ';
+                        }
+                        // Jika status disetujui dan SUDAH ada TTD
+                        elseif ($row->status == 'disetujui' && $hasTtd) {
+                            $actions .= '
+                            <div class="my-1 border-t border-gray-100"></div>
+                            <button onclick="viewTtd(\'' . $row->id . '\')"
+                                class="flex items-center w-full px-4 py-2.5 text-sm text-blue-700 hover:bg-blue-50 transition-colors group">
+                                <div class="mr-3 p-1.5 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
+                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </div>
+                                <div class="text-left">
+                                    <div class="font-medium">Lihat Tanda Tangan</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">Lihat tanda tangan yang sudah ada</div>
+                                </div>
+                            </button>
+                            <button onclick="hapusTtdFromList(\'' . $row->id . '\')"
+                                class="flex items-center w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors group">
+                                <div class="mr-3 p-1.5 bg-red-100 rounded-lg group-hover:bg-red-200 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </div>
+                                <div class="text-left">
+                                    <div class="font-medium">Hapus Tanda Tangan</div>
+                                    <div class="text-xs text-red-500 mt-0.5">Hapus tanda tangan yang sudah ada</div>
+                                </div>
+                            </button>
+                        ';
+                        }
+                    }
+
+                    // Hapus (hanya admin)
+                    if (Auth::user()->role->role_name == 'admin') {
+                        $actions .= '
+                        <div class="my-1 border-t border-gray-100"></div>
+                        <button onclick="deletePengajuan(\'' . $row->id . '\', \'' . $row->nama . '\')"
+                            class="flex items-center w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors group">
+                            <div class="mr-3 p-1.5 bg-red-100 rounded-lg group-hover:bg-red-200 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <div class="font-medium">Hapus Pengajuan</div>
+                                <div class="text-xs text-red-500 mt-0.5">Hapus permanen dari sistem</div>
+                            </div>
+                        </button>
+                    ';
+                    }
+
+                    // Cetak (jika sudah disetujui)
                     if ($row->status == 'disetujui') {
                         $actions .= '
-                                <div class="my-1 border-t border-gray-100"></div>
-                                <button onclick="printSurat(\''.$row->id.'\')"
-                                    class="flex items-center w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-green-50 transition-colors group">
-                                    <div class="mr-3 p-1.5 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors">
-                                        <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                                        </svg>
-                                    </div>
-                                    <div class="text-left">
-                                        <div class="font-medium">Cetak Surat</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">Generate dokumen resmi</div>
-                                    </div>
-                                </button>
-                        ';
+                        <div class="my-1 border-t border-gray-100"></div>
+                        <button onclick="printSurat(\'' . $row->id . '\')"
+                            class="flex items-center w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-green-50 transition-colors group">
+                            <div class="mr-3 p-1.5 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors">
+                                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <div class="font-medium">Cetak Surat</div>
+                                <div class="text-xs text-gray-500 mt-0.5">Generate dokumen resmi</div>
+                            </div>
+                        </button>
+                    ';
                     }
 
                     $actions .= '
-                            </div>
-                        </div>
-                    ';
+            </div>
+        </div>
+    ';
 
                     return $actions;
                 })
-
                 // Kolom tambahan
-                ->addColumn('initial', function($row) {
+                ->addColumn('initial', function ($row) {
                     return strtoupper(substr($row->nama, 0, 1));
                 })
-                ->addColumn('short_id', function($row) {
+                ->addColumn('short_id', function ($row) {
                     return substr($row->id, 0, 8);
                 })
-                ->addColumn('created_date', function($row) {
+                ->addColumn('created_date', function ($row) {
                     return Carbon::parse($row->created_at)->format('d/m/Y');
                 })
-                ->addColumn('created_time', function($row) {
+                ->addColumn('created_time', function ($row) {
                     return Carbon::parse($row->created_at)->format('H:i');
                 })
 
@@ -262,7 +341,7 @@ class PengajuanPermohonanController extends Controller
             $pengajuan->status = $validated['status'];
             $pengajuan->save();
 
-             // Jika status disetujui, simpan tanda tangan ke SESSION (bukan database)
+            // Jika status disetujui, simpan tanda tangan ke SESSION (bukan database)
             if ($validated['status'] == 'disetujui') {
                 // Ambil data tanda tangan dari request (tidak disimpan ke DB)
                 $ttdData = $request->input('ttd_data');
@@ -319,79 +398,5 @@ class PengajuanPermohonanController extends Controller
                 'message' => 'Gagal menghapus: ' . $e->getMessage()
             ], 500);
         }
-    }
-
-       public function cetakSurat($id)
-    {
-        $pengajuan = PengajuanPermohonan::findOrFail($id);
-
-        // Cek apakah sudah disetujui
-        if ($pengajuan->status != 'disetujui') {
-            return redirect()->back()->with('error', 'Surat belum disetujui, tidak bisa dicetak.');
-        }
-
-        // Ambil tanda tangan dari session
-        $ttd = Session::get('ttd_' . $id);
-
-        return view('pengajuan.cetak.index', compact('pengajuan', 'ttd'));
-    }
-
-    /**
-     * Preview surat sebelum cetak
-     */
-    public function previewSurat($id)
-    {
-        $pengajuan = PengajuanPermohonan::findOrFail($id);
-
-        if ($pengajuan->status != 'disetujui') {
-            return redirect()->back()->with('error', 'Surat belum disetujui.');
-        }
-
-        $ttd = Session::get('ttd_' . $id);
-
-        return view('pengajuan.preview', compact('pengajuan', 'ttd'));
-    }
-
-    /**
-     * Generate PDF surat dengan tanda tangan dari session
-     */
-    public function generatePDF($id)
-    {
-        $pengajuan = PengajuanPermohonan::findOrFail($id);
-
-        // Ambil tanda tangan dari session
-        $ttd = Session::get('ttd_' . $id);
-
-        // Setup Dompdf
-        $options = new \Dompdf\Options();
-        $options->set('defaultFont', 'Arial');
-        $options->set('isHtml5ParserEnabled', true);
-        $options->set('isRemoteEnabled', true);
-
-        $dompdf = new \Dompdf\Dompdf($options);
-
-        // Load view with data
-        $html = view('pengajuan.pdf', compact('pengajuan', 'ttd'))->render();
-        $dompdf->loadHtml($html);
-        $dompdf->setPaper('A4', 'portrait');
-        $dompdf->render();
-
-        // Download PDF
-        return $dompdf->stream('surat_' . $pengajuan->id . '.pdf', [
-            'Attachment' => false
-        ]);
-    }
-
-    /**
-     * Hapus tanda tangan dari session (untuk reset)
-     */
-    public function clearTtd($id)
-    {
-        Session::forget('ttd_' . $id);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Tanda tangan berhasil direset.'
-        ]);
     }
 }

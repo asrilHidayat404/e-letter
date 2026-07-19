@@ -22,8 +22,8 @@ return new class extends Migration
             $table->text('detail_permohonan');
 
             $table->enum('status', ['diajukan', 'divalidasi', 'disetujui', 'ditolak'])
-                  ->default('diajukan');
-
+                ->default('diajukan');
+            $table->json('additional_data')->nullable();
             $table->timestamps();
         });
     }

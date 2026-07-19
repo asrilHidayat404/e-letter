@@ -18,7 +18,8 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
         $this->call([
             PengajuanPermohonanSeeder::class, // Tambahkan ini
+            SettingSeeder::class, // Tambahkan ini
+            // SuratTemplateSeeder::class, // Tambahkan ini
         ]);
-
     }
 }
