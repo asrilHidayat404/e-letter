@@ -7,10 +7,12 @@ use App\Models\SuratTtd;
 use App\Models\PengajuanPermohonan;
 use App\Models\SuratTemplate;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasTextFormatter;
 
 class SuratTTdController extends Controller
 {
 
+use HasTextFormatter;
     /**
      * Simpan tanda tangan elektronik
      */
@@ -41,7 +43,7 @@ class SuratTTdController extends Controller
             $ttd = SuratTtd::create([
                 'pengajuan_id' => $id,
                 'nama_penandatangan' => $validated['nama_penandatangan'],
-                'ttd_data' => $validated['ttd_data'],
+                'ttd_data' => '<img src="'.$validated['ttd_data'].'" />',
                 'ttd_date' => now(),
                 'user_id' => Auth::user()->id_user,
             ]);
@@ -115,51 +117,58 @@ class SuratTTdController extends Controller
     /**
      * Cetak surat dengan tanda tangan
      */
-    public function cetakSurat($id)
-    {
-        $pengajuan = PengajuanPermohonan::with('ttd.user')->findOrFail($id);
+public function cetakSurat($id)
+{
+    $pengajuan = PengajuanPermohonan::with('ttd.user')->findOrFail($id);
 
-        if ($pengajuan->status != 'disetujui') {
-            return redirect()->back()->with('error', 'Surat belum disetujui, tidak bisa dicetak.');
-        }
-
-        // Ambil template dari database
-        $template = SuratTemplate::getByJenisSurat($pengajuan->jenis_surat);
-
-        if (!$template) {
-            return redirect()->back()->with('error', 'Template surat tidak ditemukan.');
-        }
-
-        // Gabungkan data utama dengan additional_data
-        $data = $pengajuan->toArray();
-
-        // ⭐ DECODE additional_data dari JSON ke array
-        $additionalData = [];
-        if ($pengajuan->additional_data) {
-            $additionalData = json_decode($pengajuan->additional_data, true);
-        }
-
-        $allData = array_merge($data, $additionalData);
-        $allData['logo_surat'] = '<img src="{{ asset("image/logo.png") }}" alt="Logo" style="width:60px;height:auto;">';
-        $allData['tanggal_surat'] = \Carbon\Carbon::now()->translatedFormat('d F Y');
-
-        // Data TTD
-        $ttd = null;
-        if ($pengajuan->ttd) {
-            $ttd = [
-                'data' => $pengajuan->ttd->ttd_data,
-                'name' => $pengajuan->ttd->nama_penandatangan,
-                'position' => 'Kepala Desa',
-                'date' => $pengajuan->ttd->ttd_date,
-            ];
-        }
-
-        // Render template
-        // dd([$allData, $ttd['data']]);
-        $content = $template->render($allData, $ttd);
-
-        $css = $template->css ?? '';
-        // dd($content);
-        return view('template-surat.index', compact('pengajuan', 'content', 'css', 'ttd'));
+    if ($pengajuan->status != 'disetujui') {
+        return redirect()->back()->with('error', 'Surat belum disetujui, tidak bisa dicetak.');
     }
+
+    $template = SuratTemplate::getByJenisSurat($pengajuan->jenis_surat);
+
+    if (!$template) {
+        return redirect()->back()->with('error', 'Template surat tidak ditemukan.');
+    }
+
+    // Gabungkan data utama dengan additional_data
+    $data = $pengajuan->toArray();
+
+    $additionalData = [];
+    if ($pengajuan->additional_data) {
+        $additionalData = json_decode($pengajuan->additional_data, true);
+    }
+
+    $allData = array_merge($data, $additionalData);
+    $allData['logo_surat'] = '<img src="{{ asset("image/logo.png") }}" alt="Logo" style="width:60px;height:auto;">';
+    $allData['tanggal_surat'] = \Carbon\Carbon::now()->translatedFormat('d F Y');
+
+    // ⭐ BUAT DATA TTD
+    $ttd = null;
+    $ttdData = [];
+    if ($pengajuan->ttd) {
+        $ttd = [
+            'data' => $pengajuan->ttd->ttd_data,
+            'name' => $pengajuan->ttd->nama_penandatangan,
+            'position' => 'Kepala Desa',
+            'date' => $pengajuan->ttd->ttd_date,
+        ];
+
+        // ⭐ TAMBAHKAN KE allData UNTUK DIGANTI
+        $ttdData = [
+            'ttd_image' => $ttd['data'],  // Base64 image
+            'ttd_name' => $ttd['name'],
+            'ttd_position' => $ttd['position'],
+            'ttd_date' => $ttd['date'],
+        ];
+        $allData = array_merge($allData, $ttdData);
+    }
+
+    // Render template - kirim ttd sebagai parameter terpisah
+    $content = $template->render($allData, $ttd);
+    $content = $this->makeTextBlack($content);
+
+    $css = $template->css ?? '';
+    return view('template-surat.index', compact('pengajuan', 'content', 'css', 'ttd'));
+}
 }
