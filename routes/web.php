@@ -7,6 +7,8 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SuratGenerateController;
 use App\Http\Controllers\SuratTTdController;
 use App\Http\Controllers\SuratTemplateController;
+use App\Http\Controllers\JenisSuratController;
+use App\Http\Controllers\JenisSuratAttributeController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Models\User;
@@ -21,10 +23,64 @@ Route::get('/format', function () {
 
 
 Route::middleware('auth')->group(function () {
+// routes/web.php
+
+
+    // ⭐ Jenis Surat
+    Route::get('/dashboard/jenis-surat', [JenisSuratController::class, 'index'])
+        ->name('jenis-surat.index');
+
+    Route::get('/dashboard/jenis-surat/create', [JenisSuratController::class, 'create'])
+        ->name('jenis-surat.create');
+
+    Route::post('/dashboard/jenis-surat', [JenisSuratController::class, 'store'])
+        ->name('jenis-surat.store');
+
+    // ⭐ PERBAIKI: show dan edit harus beda URL
+    Route::get('/dashboard/jenis-surat/{id}', [JenisSuratController::class, 'show'])
+        ->name('jenis-surat.show');
+
+    // ⭐ PERBAIKI: edit pakai /edit
+    Route::get('/dashboard/jenis-surat/{id}/edit', [JenisSuratController::class, 'edit'])
+        ->name('jenis-surat.edit');
+
+    Route::put('/dashboard/jenis-surat/{id}', [JenisSuratController::class, 'update'])
+        ->name('jenis-surat.update');
+
+    Route::delete('/dashboard/jenis-surat/{id}', [JenisSuratController::class, 'destroy'])
+        ->name('jenis-surat.destroy');
+
+    Route::patch('/dashboard/jenis-surat/{id}/toggle-active', [JenisSuratController::class, 'toggleActive'])
+        ->name('jenis-surat.toggle-active');
+
+    Route::patch('/dashboard/jenis-surat/{id}/restore', [JenisSuratController::class, 'restore'])
+        ->name('jenis-surat.restore');
+
+     // ⭐ Jenis Surat Attributes
+    Route::get('/dashboard/jenis-surat/{jenisSuratId}/attributes', [JenisSuratAttributeController::class, 'index'])
+        ->name('jenis-surat.attributes.index');
+
+    Route::post('/dashboard/jenis-surat/{jenisSuratId}/attributes', [JenisSuratAttributeController::class, 'store'])
+        ->name('jenis-surat.attributes.store');
+
+    Route::put('/dashboard/jenis-surat/{jenisSuratId}/attributes/{attributeId}', [JenisSuratAttributeController::class, 'update'])
+        ->name('jenis-surat.attributes.update');
+
+    Route::delete('/dashboard/jenis-surat/{jenisSuratId}/attributes/{attributeId}', [JenisSuratAttributeController::class, 'destroy'])
+        ->name('jenis-surat.attributes.destroy');
+
+    Route::patch('/dashboard/jenis-surat/{jenisSuratId}/attributes/{attributeId}/toggle-form', [JenisSuratAttributeController::class, 'toggleForm'])
+        ->name('jenis-surat.attributes.toggle-form');
+
+    Route::patch('/dashboard/jenis-surat/{jenisSuratId}/attributes/{attributeId}/toggle-surat', [JenisSuratAttributeController::class, 'toggleSurat'])
+        ->name('jenis-surat.attributes.toggle-surat');
+
+
     Route::get('/dashboard', function () {
         $users = User::where('role_id', 3)->get();
         return view('dashboard', compact("users"));
     })->name('dashboard');
+
     Route::middleware(['auth'])->prefix('settings')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/update', [SettingController::class, 'update'])->name('settings.update');
@@ -36,10 +92,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/settings', [LogActivityController::class, 'index'])->name('dashboard.log-activity');
 
     Route::get('/dashboard/template', [SuratTemplateController::class, 'index'])->name('dashboard.surat.template');
-    Route::get('/dashboard/template/create', [SuratTemplateController::class, 'create'])->name('dashboard.template.create'); // ⭐ Tambahkan
+    Route::get('/dashboard/template/{jenisSurat}/create', [SuratTemplateController::class, 'create'])->name('dashboard.template.create'); // ⭐ Tambahkan
     Route::post('/dashboard/template/store', [SuratTemplateController::class, 'store'])->name('dashboard.template.store'); // ⭐
 
-    Route::get('/dashboard/template/{id}/edit', [SuratTemplateController::class, 'edit'])->name('dashboard.template.edit');
+    Route::get('/dashboard/template/{jenisSurat}/edit', [SuratTemplateController::class, 'edit'])->name('dashboard.template.edit');
     Route::put('/dashboard/template/{id}/update', [SuratTemplateController::class, 'update'])->name('dashboard.template.update');
 
     Route::get('/dashboard/surat/generate/{id}', [SuratGenerateController::class, 'generate'])

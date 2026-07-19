@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables; // IMPORTANT: Tambahkan ini!
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Session;
+use App\Models\JenisSurat;
 
 class PengajuanPermohonanController extends Controller
 {
@@ -22,17 +23,23 @@ class PengajuanPermohonanController extends Controller
 
     public function create()
     {
-        return view('masyarakat.pengajuan.create');
+            $jenisSurats = JenisSurat::with(['attributes' => function($query) {
+        $query->where('is_show_in_form', true)->orderBy('order');
+    }])->where('is_active', true)->get();
+
+
+        return view('masyarakat.pengajuan.create', compact('jenisSurats'));
     }
 
     public function store(Request $request)
     {
+        // dd($request->all());
         // 1️⃣ Validasi input
         $validated = $request->validate([
             'nama'               => 'required|string|max:100',
             'telepon'            => 'required|string|max:15',
             'ktp'                => 'required|image|mimes:jpg,jpeg,png|max:2048',
-            'jenis_surat'        => 'required|string|max:100',
+            'jenis_surat'        => 'required|max:100',
             'detail_permohonan'  => 'required|string',
         ]);
 
@@ -54,7 +61,7 @@ class PengajuanPermohonanController extends Controller
             'nama'              => $validated['nama'],
             'telepon'           => $validated['telepon'],
             'ktp'               => $ktpPath,
-            'jenis_surat'       => $validated['jenis_surat'],
+            'jenis_surat_id'       => $validated['jenis_surat'],
             'detail_permohonan' => $validated['detail_permohonan'],
             'pengaju_id'        => Auth::user()->id_user,
             'status'            => 'diajukan',

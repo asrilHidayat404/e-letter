@@ -23,6 +23,10 @@ class SuratTemplate extends Model
      */
     public static function getByJenisSurat($jenisSurat)
     {
+        // dd($jenisSurat);
+        // dd(self::where('jenis_surat', $jenisSurat)
+        //     ->where('is_active', true)
+        //     ->first());
         return self::where('jenis_surat', $jenisSurat)
             ->where('is_active', true)
             ->first();

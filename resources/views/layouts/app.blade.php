@@ -48,10 +48,10 @@
 <body class="{{ session('theme') ?? 'light' }} font-sans antialiased bg-gray-100">
     <div class="flex h-screen">
         <!-- Sidebar -->
-        <div class="sidebar bg-blue-800 text-white w-64 fixed inset-y-0 left-0 z-50">
+        <div class="fixed inset-y-0 left-0 z-50 w-64 text-white bg-blue-800 sidebar">
             <div class="p-4 border-b border-blue-700">
                 <h1 class="text-xl font-bold">ADMIN DESA</h1>
-                <p class="text-blue-200 text-sm">Web Surat Permohonan</p>
+                <p class="text-sm text-blue-200">Web Surat Permohonan</p>
             </div>
 
             <nav class="mt-6">
@@ -177,7 +177,7 @@
                     </a>
                 @endif
                 @if (Auth::user()->role->role_name == 'staff')
-                    <a href="{{ route('dashboard.surat.template') }}"
+                    <a href="{{ route('jenis-surat.index') }}"
                         class="block px-4 py-3 text-sm font-medium transition-colors duration-200 mt-1
                       {{ request()->routeIs('settings')
                           ? 'bg-blue-700 text-white border-r-4 border-blue-400'
@@ -187,7 +187,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
-                            Template Surat
+                            Jenis Surat
                         </div>
                     </a>
                 @endif
@@ -212,12 +212,12 @@
         </div>
 
         <!-- Main Content -->
-        <div class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+        <div class="flex-1 ml-0 transition-all duration-300 lg:ml-64">
             <!-- Header -->
-            <header class="bg-white shadow-sm border-b">
+            <header class="bg-white border-b shadow-sm">
                 <div class="flex items-center justify-between px-6 py-4">
                     <div class="flex items-center">
-                        <button id="mobile-menu-button" class="lg:hidden mr-4 text-gray-600">
+                        <button id="mobile-menu-button" class="mr-4 text-gray-600 lg:hidden">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M4 6h16M4 12h16M4 18h16"></path>
@@ -230,9 +230,9 @@
                         <!-- Search -->
                         <div class="relative">
                             <input type="text" placeholder="Search..."
-                                class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-64">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
-                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor"
+                                class="w-64 py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -243,9 +243,9 @@
                         <!-- User Menu -->
                         <div class="relative">
                             <button id="user-menu-button"
-                                class="flex items-center space-x-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-lg p-1">
+                                class="flex items-center p-1 space-x-2 text-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                                 <div
-                                    class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                    class="flex items-center justify-center w-8 h-8 font-semibold text-white bg-blue-500 rounded-full">
                                     A
                                 </div>
                                 <span class="text-sm font-medium">{{ Auth::user()->name }}</span>
@@ -258,7 +258,7 @@
 
                             <!-- Dropdown Menu -->
                             <div id="user-dropdown"
-                                class="user-dropdown absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+                                class="absolute right-0 z-50 w-48 py-1 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg user-dropdown">
                                 <div class="px-4 py-2 border-b border-gray-100">
                                     <p class="text-sm font-medium text-gray-900">{{ Auth::user()->role->role_name }}
                                     </p>
@@ -266,7 +266,7 @@
                                 </div>
 
                                 <a href="{{ route('profile.edit') }}"
-                                    class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                                    class="flex items-center px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100">
                                     <svg class="w-4 h-4 mr-3 text-gray-400" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -277,7 +277,7 @@
                                 </a>
 
                                 <a href="#"
-                                    class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                                    class="flex items-center px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100">
                                     <svg class="w-4 h-4 mr-3 text-gray-400" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -289,13 +289,13 @@
                                     Pengaturan
                                 </a>
 
-                                <div class="border-t border-gray-100 my-1"></div>
+                                <div class="my-1 border-t border-gray-100"></div>
 
                                 <!-- Logout Form -->
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit"
-                                        class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-gray-100 transition-colors">
+                                        class="flex items-center w-full px-4 py-2 text-sm text-red-600 transition-colors hover:bg-gray-100">
                                         <svg class="w-4 h-4 mr-3 text-red-500" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -319,7 +319,7 @@
     </div>
 
     <!-- Mobile Menu Overlay -->
-    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden hidden"></div>
+    <div id="mobile-overlay" class="fixed inset-0 z-40 hidden bg-black bg-opacity-50 lg:hidden"></div>
 
     <script>
         // Mobile menu functionality

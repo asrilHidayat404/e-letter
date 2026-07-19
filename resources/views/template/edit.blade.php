@@ -38,13 +38,13 @@
                     </svg>
                 </a>
                 <h1 class="text-2xl font-bold text-gray-800">Edit Template Surat</h1>
-                <span class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">Editor Word</span>
+                <span class="px-3 py-1 text-sm text-gray-500 bg-gray-100 rounded-full">Editor Word</span>
                 <span
-                    class="text-sm bg-blue-100 text-blue-700 px-3 py-1 rounded-full">{{ $template->jenis_surat }}</span>
+                    class="px-3 py-1 text-sm text-blue-700 bg-blue-100 rounded-full">{{ $template->jenis_surat }}</span>
             </div>
 
             @if ($errors->any())
-                <div class="mb-4 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-r-lg">
+                <div class="p-4 mb-4 text-red-700 bg-red-100 border-l-4 border-red-500 rounded-r-lg">
                     <ul class="list-disc list-inside">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -54,7 +54,7 @@
             @endif
 
             <!-- Card Form -->
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-hidden bg-white border border-gray-200 shadow-sm rounded-xl">
                 <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
                     <div class="flex items-center gap-2">
                         <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,20 +72,21 @@
                         @method('PUT')
 
                         <!-- Informasi Dasar -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="grid grid-cols-1 gap-4 mb-4 md:grid-cols-2">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                <label class="block mb-1 text-sm font-medium text-gray-700">
                                     Jenis Surat <span class="text-red-500">*</span>
                                 </label>
-                                <input type="text" name="jenis_surat" id="jenisSurat"
-                                    value="{{ old('jenis_surat', $template->jenis_surat) }}"
+                                <select name="jenis_surat" id="jenisSurat"
                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                @error('jenis_surat')
-                                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                                @enderror
+                                        <option value="{{ $jenisSurat->id }}" @readonly(true)
+                                           selected>
+                                            {{ $jenisSurat->nama }}
+                                        </option>
+                                </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                <label class="block mb-1 text-sm font-medium text-gray-700">
                                     Nama Template <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text" name="nama_template" id="namaTemplate"
@@ -93,15 +94,15 @@
                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                     placeholder="Contoh: Surat Keterangan Kematian">
                                 @error('nama_template')
-                                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
 
                         <!-- Konfigurasi -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="grid grid-cols-1 gap-4 mb-4 md:grid-cols-2">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Posisi Tanda Tangan</label>
+                                <label class="block mb-1 text-sm font-medium text-gray-700">Posisi Tanda Tangan</label>
                                 <select name="ttd_position" id="ttdPosition"
                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                                     <option value="left"
@@ -116,7 +117,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Status Template</label>
+                                <label class="block mb-1 text-sm font-medium text-gray-700">Status Template</label>
                                 <select name="is_active"
                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                                     <option value="1"
@@ -131,24 +132,41 @@
 
                         <!-- Panduan Penggunaan -->
                         <div class="editor-toolbar-info">
-                            <div class="flex flex-wrap items-center gap-3 text-sm text-gray-600">
-                                <span class="font-medium">📝 Data Dinamis (Copy & paste ke editor):</span>
-                                <code class="bg-blue-100 text-blue-700 px-2 py-1 rounded">@{{ $nama }}</code>
-                                <code class="bg-blue-100 text-blue-700 px-2 py-1 rounded">@{{ $nik }}</code>
-                                <code class="bg-blue-100 text-blue-700 px-2 py-1 rounded">@{{ $alamat }}</code>
-                                <code class="bg-blue-100 text-blue-700 px-2 py-1 rounded">@{{ $tanggal_lahir }}</code>
-                                <code
-                                    class="bg-green-100 text-green-700 px-2 py-1 rounded">@{{ ttd }}</code>
-                                <span class="text-xs text-gray-400 ml-2">(Klik kanan → Copy)</span>
-                            </div>
-                        </div>
+    <div class="flex flex-wrap items-center gap-3 text-sm text-gray-600">
+        <span class="font-medium">📝 Data Dinamis (Copy & paste ke editor):</span>
+
+        {{-- ⭐ LOOPING SURAT ATTRIBUTES DARI DATABASE --}}
+        @foreach($suratAttributes as $attr)
+            @php
+                $placeholder = '{{ $' . $attr->key . ' }}';
+            @endphp
+            <code class="px-2 py-1 text-blue-700 bg-blue-100 rounded cursor-pointer"
+                  onclick="copyToClipboard('{{ $attr->key }}')"
+                  title="Klik untuk copy">
+                {{ $placeholder }}
+            </code>
+        @endforeach
+
+        {{-- ⭐ TTD TETAP --}}
+        @php
+            $ttdPlaceholder = '{!! $ttd !!}';
+        @endphp
+        <code class="px-2 py-1 text-green-700 bg-green-100 rounded cursor-pointer"
+              onclick="copyToClipboard('ttd')"
+              title="Klik untuk copy">
+            {{ $ttdPlaceholder }}
+        </code>
+
+        <span class="ml-2 text-xs text-gray-400">(Klik untuk copy)</span>
+    </div>
+</div>
 
                         <!-- TinyMCE Editor - Full Width -->
                         <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <label class="block mb-2 text-sm font-medium text-gray-700">
                                 📄 Isi Template Surat <span class="text-red-500">*</span>
                             </label>
-                            <div class="border border-gray-300 rounded-lg overflow-hidden">
+                            <div class="overflow-hidden border border-gray-300 rounded-lg">
                                 <textarea id="htmlEditor" name="content" rows="20" class="hidden">{{ old('content', $template->content) }}</textarea>
                             </div>
                             <div class="flex flex-wrap gap-4 mt-3 text-xs text-gray-500">
@@ -162,7 +180,7 @@
                         <!-- Tombol Aksi -->
                         <div class="flex justify-end gap-2 pt-4 border-t border-gray-200">
                             <a href="{{ route('dashboard.surat.template') }}"
-                                class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-1">
+                                class="flex items-center gap-1 px-4 py-2 text-gray-700 transition border border-gray-300 rounded-lg hover:bg-gray-50">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M6 18L18 6M6 6l12 12" />
@@ -170,7 +188,7 @@
                                 Batal
                             </a>
                             <button type="submit" id="submitBtn"
-                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
+                                class="flex items-center gap-2 px-6 py-2 text-white transition bg-blue-600 rounded-lg hover:bg-blue-700">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />

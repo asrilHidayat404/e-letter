@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\SuratTemplate;
+use App\Models\JenisSurat;
+use App\Models\JenisSuratAttribute;
 use Illuminate\Http\Request;
 
 class SuratTemplateController extends Controller
@@ -13,24 +15,12 @@ class SuratTemplateController extends Controller
         $templates = SuratTemplate::orderBy('jenis_surat')->get();
         return view('template.index', compact('templates'));
     }
-    public function create()
+    public function create(JenisSurat $jenisSurat)
     {
-        // List jenis surat yang tersedia
-        $jenisSuratList = [
-            'Surat Keterangan Kematian',
-            'Surat Keterangan Penghasilan Orang Tua',
-            'Surat Pengantar Pindah Antar Kabupaten/Kota atau Provinsi',
-            'Surat Keterangan Pindah Kawin',
-            'Surat Keterangan Usaha',
-            'Surat Keterangan Ahli Waris',
-            'Surat Keterangan Melakukan Penelitian',
-            'Surat Keterangan Harga Tanah',
-            'Surat Keterangan Jual Beli Tanah',
-            'Surat Persetujuan Orang Tua',
-            'Surat Persetujuan Mempelai',
-        ];
+        // dd($jenisSurat);
+        $suratAttributes = JenisSuratAttribute::where("jenis_surat_id", $jenisSurat->id)->get();
 
-        return view('template.create', compact('jenisSuratList'));
+        return view('template.create', compact('jenisSurat', 'suratAttributes'));
     }
 
     // ⭐ STORE - Simpan template baru
@@ -50,13 +40,15 @@ class SuratTemplateController extends Controller
 
         SuratTemplate::create($validated);
 
-        return redirect()->route('dashboard.surat.template')
+        return redirect()->route('jenis-surat.index')
             ->with('success', 'Template berhasil ditambahkan!');
     }
-    public function edit($id)
+    public function edit(JenisSurat $jenisSurat)
     {
-        $template = SuratTemplate::findOrFail($id);
-        return view('template.edit', compact('template'));
+        $suratAttributes = JenisSuratAttribute::where("jenis_surat_id", $jenisSurat->id)->get();
+        $template = SuratTemplate::where('jenis_surat', $jenisSurat->id)->first();
+        // dd($suratAttributes, $template);
+        return view('template.edit', compact('template', 'suratAttributes', 'jenisSurat'));
     }
 
     public function update(Request $request, $id)
@@ -80,7 +72,7 @@ class SuratTemplateController extends Controller
         // 4. Update model yang sudah ditemukan
         $template->update($validated);
 
-        return redirect()->route('dashboard.surat.template')
+        return redirect()->route('jenis-surat.index')
             ->with('success', 'Template berhasil diedit!');
     }
     // app/Http/Controllers/SuratTemplateController.php

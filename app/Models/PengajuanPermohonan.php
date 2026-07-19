@@ -13,7 +13,7 @@ class PengajuanPermohonan extends Model implements Auditable
         'nama',
         'telepon',
         'ktp',
-        'jenis_surat',
+        'jenis_surat_id',
         'detail_permohonan',
         'pengaju_id',
         'status',
@@ -73,5 +73,9 @@ class PengajuanPermohonan extends Model implements Auditable
                 }
             }
         });
+    }
+    public function jenisSurat()
+    {
+        return $this->belongsTo(JenisSurat::class, 'jenis_surat_id');
     }
 }

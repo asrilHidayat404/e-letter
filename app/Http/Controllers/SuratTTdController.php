@@ -43,7 +43,7 @@ use HasTextFormatter;
             $ttd = SuratTtd::create([
                 'pengajuan_id' => $id,
                 'nama_penandatangan' => $validated['nama_penandatangan'],
-                'ttd_data' => '<img src="'.$validated['ttd_data'].'" />',
+                'ttd_data' => $validated['ttd_data'],
                 'ttd_date' => now(),
                 'user_id' => Auth::user()->id_user,
             ]);
@@ -120,13 +120,15 @@ use HasTextFormatter;
 public function cetakSurat($id)
 {
     $pengajuan = PengajuanPermohonan::with('ttd.user')->findOrFail($id);
-
+    // dd($pengajuan);
+    // dd($pengajuan->status != 'disetujui');
     if ($pengajuan->status != 'disetujui') {
         return redirect()->back()->with('error', 'Surat belum disetujui, tidak bisa dicetak.');
     }
 
-    $template = SuratTemplate::getByJenisSurat($pengajuan->jenis_surat);
-
+    // dd($pengajuan->jenis_surat);
+    $template = SuratTemplate::getByJenisSurat($pengajuan->jenis_surat_id);
+    // dd($template);
     if (!$template) {
         return redirect()->back()->with('error', 'Template surat tidak ditemukan.');
     }

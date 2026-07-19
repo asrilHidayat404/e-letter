@@ -381,7 +381,7 @@
                     <!-- Akan diisi oleh JavaScript -->
                 </div>
             </div>
-            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
+            <div class="flex justify-end px-6 py-4 border-t border-gray-200 bg-gray-50">
                 <button onclick="closeViewTtdModal()"
                     class="px-4 py-2 text-gray-700 transition border border-gray-300 rounded-lg hover:bg-gray-50">Tutup</button>
             </div>
@@ -391,17 +391,17 @@
     {{-- Modal Generate Surat --}}
     <div id="generateSuratModal"
         class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[99999] p-4">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="w-full max-w-md bg-white shadow-2xl rounded-xl">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-semibold text-gray-800">Buat Surat</h3>
-                <p class="text-sm text-gray-500 mt-1" id="generateId">ID: -</p>
+                <p class="mt-1 text-sm text-gray-500" id="generateId">ID: -</p>
             </div>
             <div class="p-6">
                 <div class="mb-4">
-                    <p class="text-sm text-gray-700 mb-3">Pilih format surat yang akan dibuat:</p>
+                    <p class="mb-3 text-sm text-gray-700">Pilih format surat yang akan dibuat:</p>
                     <div class="space-y-2">
                         <a id="generatePreviewBtn" href="#" target="_blank"
-                            class="flex items-center w-full px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition">
+                            class="flex items-center w-full px-4 py-3 text-blue-700 transition rounded-lg bg-blue-50 hover:bg-blue-100">
                             <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -414,7 +414,7 @@
                             </div>
                         </a>
                         <a id="generatePdfBtn" href="#" target="_blank"
-                            class="flex items-center w-full px-4 py-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition">
+                            class="flex items-center w-full px-4 py-3 text-green-700 transition rounded-lg bg-green-50 hover:bg-green-100">
                             <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -425,7 +425,7 @@
                             </div>
                         </a>
                         <a id="generatePrintBtn" href="#" target="_blank"
-                            class="flex items-center w-full px-4 py-3 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition">
+                            class="flex items-center w-full px-4 py-3 text-purple-700 transition rounded-lg bg-purple-50 hover:bg-purple-100">
                             <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -438,9 +438,9 @@
                     </div>
                 </div>
             </div>
-            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
+            <div class="flex justify-end px-6 py-4 border-t border-gray-200 bg-gray-50">
                 <button onclick="closeGenerateSuratModal()"
-                    class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+                    class="px-4 py-2 text-gray-700 transition border border-gray-300 rounded-lg hover:bg-gray-50">
                     Tutup
                 </button>
             </div>
@@ -492,8 +492,8 @@
                         }
                     },
                     {
-                        data: 'jenis_surat',
-                        name: 'jenis_surat',
+                        data: 'jenis_surat_id',
+                        name: 'jenis_surat_id',
                         render: function(data) {
                             return `<span class="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-700 rounded-full bg-blue-50">${data}</span>`;
                         }
@@ -790,7 +790,7 @@
                 .then(data => {
                     if (data.success) {
                         document.getElementById('ttdNamaPemohon').textContent = data.data.nama;
-                        document.getElementById('ttdJenisSurat').textContent = data.data.jenis_surat;
+                        document.getElementById('ttdJenisSurat').textContent = data.data.jenis_surat_id;
                     }
                 })
                 .catch(error => console.error('Error:', error));
@@ -972,6 +972,7 @@
 
         // ===================== PRINT SURAT =====================
         function printSurat(id) {
+            // alert("ok")
             window.open(`/pengajuan/${id}/cetak`, '_blank');
         }
 

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('nama');
             $table->string('telepon');
             $table->string('ktp'); // path file
-            $table->string('jenis_surat');
+            $table->integer('jenis_surat_id');
             $table->integer('pengaju_id');
             $table->text('detail_permohonan');
 
